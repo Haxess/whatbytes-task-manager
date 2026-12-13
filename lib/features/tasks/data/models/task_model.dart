@@ -10,6 +10,7 @@ class TaskModel extends Task {
     required super.dueDate,
     required super.priority,
     super.isCompleted,
+    super.isPendingSync,
   });
 
   factory TaskModel.fromEntity(Task task) => TaskModel(
@@ -34,6 +35,7 @@ class TaskModel extends Task {
         orElse: () => TaskPriority.medium,
       ),
       isCompleted: data['isCompleted'] == true,
+      isPendingSync: doc.metadata.hasPendingWrites,
     );
   }
 

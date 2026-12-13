@@ -18,6 +18,7 @@ class Task extends Equatable {
     required this.dueDate,
     required this.priority,
     this.isCompleted = false,
+    this.isPendingSync = false,
   });
 
   final String id;
@@ -27,6 +28,10 @@ class Task extends Equatable {
   final TaskPriority priority;
   final bool isCompleted;
 
+  /// True while this task's latest change is only saved on the device and
+  /// has not been confirmed by the server yet.
+  final bool isPendingSync;
+
   Task copyWith({
     String? id,
     String? title,
@@ -34,6 +39,7 @@ class Task extends Equatable {
     DateTime? dueDate,
     TaskPriority? priority,
     bool? isCompleted,
+    bool? isPendingSync,
   }) {
     return Task(
       id: id ?? this.id,
@@ -42,6 +48,7 @@ class Task extends Equatable {
       dueDate: dueDate ?? this.dueDate,
       priority: priority ?? this.priority,
       isCompleted: isCompleted ?? this.isCompleted,
+      isPendingSync: isPendingSync ?? this.isPendingSync,
     );
   }
 
@@ -53,5 +60,6 @@ class Task extends Equatable {
     dueDate,
     priority,
     isCompleted,
+    isPendingSync,
   ];
 }

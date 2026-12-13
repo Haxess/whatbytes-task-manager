@@ -14,6 +14,17 @@ import 'package:whatbytes/features/tasks/presentation/utils/task_grouping.dart';
 // ignore: subtype_of_sealed_class
 class _MockDoc extends Mock implements DocumentSnapshot<Map<String, dynamic>> {}
 
+// ignore: subtype_of_sealed_class
+class _MockMeta extends Mock implements SnapshotMetadata {}
+
+_MockDoc _doc({bool pending = false}) {
+  final meta = _MockMeta();
+  when(() => meta.hasPendingWrites).thenReturn(pending);
+  final doc = _MockDoc();
+  when(() => doc.metadata).thenReturn(meta);
+  return doc;
+}
+
 Task _t(
   String id, {
   String title = 'Task',
@@ -313,7 +324,7 @@ void main() {
         done: true,
       );
       final map = TaskModel.fromEntity(task).toMap();
-      final doc = _MockDoc();
+      final doc = _doc();
       when(() => doc.id).thenReturn('id1');
       when(doc.data).thenReturn(map);
       final parsed = TaskModel.fromFirestore(doc);
@@ -332,7 +343,7 @@ void main() {
     });
 
     test('unknown priority string falls back to medium, no crash', () {
-      final doc = _MockDoc();
+      final doc = _doc();
       when(() => doc.id).thenReturn('x');
       when(doc.data).thenReturn({
         'title': 't',
@@ -343,7 +354,7 @@ void main() {
     });
 
     test('wrong field types do not crash parsing (title as number)', () {
-      final doc = _MockDoc();
+      final doc = _doc();
       when(() => doc.id).thenReturn('x');
       when(doc.data).thenReturn({
         'title': 42,
@@ -356,7 +367,7 @@ void main() {
     // given "now" - that makes it look freshly due today and hides the
     // corruption.
     test('missing dueDate is not silently replaced by the current time', () {
-      final doc = _MockDoc();
+      final doc = _doc();
       when(() => doc.id).thenReturn('x');
       when(doc.data).thenReturn({'title': 't'});
       final due = TaskModel.fromFirestore(doc).dueDate;
@@ -367,10 +378,20 @@ void main() {
     });
 
     test('null document data yields an empty task instead of throwing', () {
-      final doc = _MockDoc();
+      final doc = _doc();
       when(() => doc.id).thenReturn('x');
       when(doc.data).thenReturn(null);
       expect(() => TaskModel.fromFirestore(doc), returnsNormally);
+    });
+
+    test('pending-write metadata marks the task as not yet synced', () {
+      final doc = _doc(pending: true);
+      when(() => doc.id).thenReturn('x');
+      when(doc.data).thenReturn({
+        'title': 't',
+        'dueDate': Timestamp.fromDate(DateTime(2026, 1, 1)),
+      });
+      expect(TaskModel.fromFirestore(doc).isPendingSync, isTrue);
     });
   });
 }

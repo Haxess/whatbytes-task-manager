@@ -165,11 +165,68 @@ class _Header extends StatelessWidget {
                 const _ProgressStrip(),
                 const SizedBox(height: AppSpacing.lg),
                 _SearchFilterPill(onOpenFilters: () => _openFilters(context)),
+                const _SyncNotice(),
               ],
             ),
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Shown while any change is saved only on this device, e.g. offline or
+/// before the server confirms it. Disappears once everything has synced.
+class _SyncNotice extends StatelessWidget {
+  const _SyncNotice();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocSelector<TaskListBloc, TaskListState, bool>(
+      selector: (state) => state.hasUnsyncedChanges,
+      builder: (context, unsynced) => AnimatedSize(
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
+        child: !unsynced
+            ? const SizedBox(width: double.infinity)
+            : Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.md),
+                child: Semantics(
+                  liveRegion: true,
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: const Row(
+                      children: [
+                        Icon(
+                          Icons.cloud_upload_outlined,
+                          color: Colors.white,
+                          size: 18,
+                        ),
+                        SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            "Saved on this device. Will sync when you're online.",
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+      ),
     );
   }
 }

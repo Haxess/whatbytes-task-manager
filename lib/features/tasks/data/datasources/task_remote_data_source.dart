@@ -30,7 +30,9 @@ class TaskRemoteDataSourceImpl implements TaskRemoteDataSource {
   Stream<List<TaskModel>> watchTasks(String userId) {
     return _tasks(userId)
         .orderBy('dueDate')
-        .snapshots()
+        // Metadata changes too, so a task's "pending" flag clears as soon
+        // as the server confirms the write.
+        .snapshots(includeMetadataChanges: true)
         .map((snap) => snap.docs.map(_parse).nonNulls.toList());
   }
 

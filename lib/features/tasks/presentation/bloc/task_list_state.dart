@@ -49,6 +49,9 @@ class TaskListState extends Equatable {
     });
   }
 
+  /// Some changes are only saved on this device and still need to sync.
+  bool get hasUnsyncedChanges => allTasks.any((t) => t.isPendingSync);
+
   int get pendingCount => allTasks.where((t) => !t.isCompleted).length;
 
   TaskListState copyWith({

@@ -165,6 +165,18 @@ class TaskTile extends StatelessWidget {
                                   ),
                                 ),
                               ],
+                              if (task.isPendingSync) ...[
+                                const SizedBox(width: 8),
+                                const Tooltip(
+                                  message:
+                                      'Saved on this device, not synced yet',
+                                  child: Icon(
+                                    Icons.cloud_upload_outlined,
+                                    size: 14,
+                                    color: AppColors.muted,
+                                  ),
+                                ),
+                              ],
                             ],
                           ),
                         ],
