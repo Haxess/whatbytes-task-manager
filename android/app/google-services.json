@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1035613968348",
+    "project_id": "whatbytes-31501",
+    "storage_bucket": "whatbytes-31501.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1035613968348:android:8f829cd977d055b1236119",
+        "android_client_info": {
+          "package_name": "com.example.whatbytes"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDw-kT5R2CQGo9jPQ3lEDrn6Prv7s82ujE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
