@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/result.dart';
 import '../../domain/entities/app_user.dart';
 import '../../domain/usecases/auth_usecases.dart';
 import 'auth_event.dart';
@@ -36,6 +37,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
               status: AuthStatus.unauthenticated,
               clearUser: true,
               submitting: false,
+              clearError: true,
             )
           : state.copyWith(
               status: AuthStatus.authenticated,
@@ -46,32 +48,42 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     );
   }
 
-  Future<void> _onSignIn(
-    AuthSignInRequested event,
-    Emitter<AuthState> emit,
-  ) async {
-    if (state.submitting) return; // ignore double taps while in flight
-    emit(state.copyWith(submitting: true, clearError: true));
-    final result = await _signIn(email: event.email, password: event.password);
-    result.fold(
-      (failure) =>
-          emit(state.copyWith(submitting: false, error: failure.message)),
-      (_) => emit(state.copyWith(submitting: false)),
-    );
-  }
+  Future<void> _onSignIn(AuthSignInRequested event, Emitter<AuthState> emit) =>
+      _submit(
+        emit,
+        () => _signIn(email: event.email, password: event.password),
+      );
 
-  Future<void> _onSignUp(
-    AuthSignUpRequested event,
+  Future<void> _onSignUp(AuthSignUpRequested event, Emitter<AuthState> emit) =>
+      _submit(
+        emit,
+        () => _signUp(email: event.email, password: event.password),
+      );
+
+  /// Runs one sign-in/sign-up request. Double taps are ignored while one is
+  /// in flight, and `submitting` is always reset, even if something throws,
+  /// so the button can never get stuck.
+  Future<void> _submit(
     Emitter<AuthState> emit,
+    Future<Result<AppUser>> Function() request,
   ) async {
-    if (state.submitting) return; // ignore double taps while in flight
+    if (state.submitting) return;
     emit(state.copyWith(submitting: true, clearError: true));
-    final result = await _signUp(email: event.email, password: event.password);
-    result.fold(
-      (failure) =>
-          emit(state.copyWith(submitting: false, error: failure.message)),
-      (_) => emit(state.copyWith(submitting: false)),
-    );
+    try {
+      final result = await request();
+      result.fold(
+        (failure) =>
+            emit(state.copyWith(submitting: false, error: failure.message)),
+        (_) => emit(state.copyWith(submitting: false)),
+      );
+    } catch (_) {
+      emit(
+        state.copyWith(
+          submitting: false,
+          error: 'Something went wrong. Please try again.',
+        ),
+      );
+    }
   }
 
   Future<void> _onSignOut(

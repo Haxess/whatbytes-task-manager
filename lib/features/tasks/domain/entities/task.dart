@@ -10,6 +10,14 @@ enum TaskPriority {
   final String label;
 }
 
+/// Field limits shared by the form, the save logic and `firestore.rules`
+/// (which allows title <= 200 and description <= 5000; the app is stricter
+/// on titles). Keep them in step with the rules.
+abstract final class TaskLimits {
+  static const int title = 80;
+  static const int description = 5000;
+}
+
 class Task extends Equatable {
   const Task({
     required this.id,

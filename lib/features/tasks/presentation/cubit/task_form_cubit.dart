@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/result.dart';
 import '../../domain/entities/task.dart';
 import '../../domain/usecases/task_usecases.dart';
 
@@ -49,6 +50,17 @@ class TaskFormCubit extends Cubit<TaskFormState> {
       );
       return;
     }
+    final tooLong = title.trim().length > TaskLimits.title
+        ? 'Title must be at most ${TaskLimits.title} characters.'
+        : description.trim().length > TaskLimits.description
+        ? 'Description must be at most ${TaskLimits.description} characters.'
+        : null;
+    if (tooLong != null) {
+      emit(
+        TaskFormState(status: TaskFormStatus.failure, errorMessage: tooLong),
+      );
+      return;
+    }
     emit(const TaskFormState(status: TaskFormStatus.submitting));
 
     final task = Task(
@@ -60,9 +72,21 @@ class TaskFormCubit extends Cubit<TaskFormState> {
       isCompleted: existing?.isCompleted ?? false,
     );
 
-    final result = existing == null
-        ? await _addTask(_userId, task)
-        : await _updateTask(_userId, task);
+    final Result<void> result;
+    try {
+      result = existing == null
+          ? await _addTask(_userId, task)
+          : await _updateTask(_userId, task);
+    } catch (_) {
+      // Never leave the form stuck on "saving".
+      emit(
+        const TaskFormState(
+          status: TaskFormStatus.failure,
+          errorMessage: 'Something went wrong. Please try again.',
+        ),
+      );
+      return;
+    }
 
     result.fold(
       (failure) => emit(

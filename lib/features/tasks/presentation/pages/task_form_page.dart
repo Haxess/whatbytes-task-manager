@@ -394,7 +394,7 @@ class _TaskFormBody extends StatelessWidget {
                 autofocus: !isEdit,
                 textCapitalization: TextCapitalization.sentences,
                 textInputAction: TextInputAction.next,
-                maxLength: 80,
+                maxLength: TaskLimits.title,
                 validator: (v) => Validators.required(v, field: 'Title'),
                 style: const TextStyle(
                   fontSize: 16,
@@ -419,6 +419,17 @@ class _TaskFormBody extends StatelessWidget {
                 textCapitalization: TextCapitalization.sentences,
                 minLines: 3,
                 maxLines: 6,
+                maxLength: TaskLimits.description,
+                // Only show the counter when the limit is close.
+                buildCounter:
+                    (
+                      context, {
+                      required currentLength,
+                      required isFocused,
+                      required maxLength,
+                    }) => currentLength > maxLength! - 500
+                    ? Text('$currentLength / $maxLength')
+                    : null,
                 style: const TextStyle(
                   fontSize: 14.5,
                   color: AppColors.ink,
