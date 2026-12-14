@@ -1,10 +1,3 @@
-import 'package:flutter/foundation.dart';
-
-/// TESTING SWITCH: in debug builds the date picker can go back to any past
-/// date so overdue behaviour can be tried out. Release builds are always
-/// "today onwards". Replace with `false` to turn it off in debug too.
-const bool kAllowPastDueDates = kDebugMode;
-
 /// A due date carries a time only when it is not exactly midnight
 /// (midnight is how date-only tasks are stored).
 bool hasDueTime(DateTime d) => d.hour != 0 || d.minute != 0;

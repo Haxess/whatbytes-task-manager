@@ -1,5 +1,4 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:whatbytes/core/utils/date_utils.dart';
@@ -175,12 +174,6 @@ void main() {
         dateOnly(DateTime(2026, 12, 14, 23, 59, 59)),
         DateTime(2026, 12, 14),
       );
-    });
-
-    // The switch exists only for manual testing: it may be on in debug, but
-    // must never be on in a release build.
-    test('kAllowPastDueDates testing switch is never on in release', () {
-      expect(kAllowPastDueDates, kDebugMode);
     });
 
     test('an empty task list produces no groups', () {

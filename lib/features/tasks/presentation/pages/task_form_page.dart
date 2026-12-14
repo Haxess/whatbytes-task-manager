@@ -79,9 +79,9 @@ class _TaskFormPageState extends State<TaskFormPage> {
 
   Future<void> _pickDate() async {
     final today = dateOnly(DateTime.now());
-    final earliest = kAllowPastDueDates
-        ? DateTime(2000)
-        : (_dueDate.isBefore(today) ? _dueDate : today);
+    // Today onwards; an existing task that is already overdue keeps its
+    // own date selectable so editing it doesn't force a new date.
+    final earliest = _dueDate.isBefore(today) ? _dueDate : today;
     final picked = await showDatePicker(
       context: context,
       initialDate: _dueDate,
